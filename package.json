@@ -1,0 +1,13 @@
+{
+  "name": "md-550-engine-explorer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dependency-free WebGL concept viewer for illustrative MD 550 engine versions.",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check src/math.js && node --check src/geometry.js && node --check src/kinematics.js && node --check src/variants.js && node --check src/opposed.js && node --check src/models.js && node --check src/renderer.js && node --check src/main.js && node --check server.mjs"
+  }
+}
