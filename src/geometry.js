@@ -35,6 +35,98 @@ export function createBox(width, height, depth) {
   return finishGeometry(positions, normals, indices);
 }
 
+export function createBeveledBox(width, height, depth, bevel = 0.08) {
+  const half = [width / 2, height / 2, depth / 2];
+  const amount = Math.max(0, Math.min(bevel, Math.min(...half) * 0.45));
+  if (amount === 0) {
+    return createBox(width, height, depth);
+  }
+  const inset = half.map((value) => value - amount);
+  const positions = [];
+  const normals = [];
+  const indices = [];
+
+  function quad(points, normal) {
+    const offset = positions.length / 3;
+    for (const point of points) {
+      positions.push(...point);
+      normals.push(...normal);
+    }
+    indices.push(offset, offset + 1, offset + 2, offset, offset + 2, offset + 3);
+  }
+
+  function triangle(points, normal) {
+    const offset = positions.length / 3;
+    for (const point of points) {
+      positions.push(...point);
+      normals.push(...normal);
+    }
+    indices.push(offset, offset + 1, offset + 2);
+  }
+
+  for (let axis = 0; axis < 3; axis += 1) {
+    const others = [0, 1, 2].filter((item) => item !== axis);
+    for (const sign of [-1, 1]) {
+      const normal = [0, 0, 0];
+      normal[axis] = sign;
+      const points = [];
+      for (const [first, second] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        const point = [0, 0, 0];
+        point[axis] = sign * half[axis];
+        point[others[0]] = first * inset[others[0]];
+        point[others[1]] = second * inset[others[1]];
+        points.push(point);
+      }
+      quad(points, normal);
+    }
+  }
+
+  for (const [a, b, c] of [[0, 1, 2], [0, 2, 1], [1, 2, 0]]) {
+    for (const signA of [-1, 1]) {
+      for (const signB of [-1, 1]) {
+        const normal = [0, 0, 0];
+        normal[a] = signA;
+        normal[b] = signB;
+        const pointOnA = (signC) => {
+          const point = [0, 0, 0];
+          point[a] = signA * half[a];
+          point[b] = signB * inset[b];
+          point[c] = signC * inset[c];
+          return point;
+        };
+        const pointOnB = (signC) => {
+          const point = [0, 0, 0];
+          point[a] = signA * inset[a];
+          point[b] = signB * half[b];
+          point[c] = signC * inset[c];
+          return point;
+        };
+        quad(
+          [pointOnA(-1), pointOnB(-1), pointOnB(1), pointOnA(1)],
+          normalize(normal),
+        );
+      }
+    }
+  }
+
+  for (const signX of [-1, 1]) {
+    for (const signY of [-1, 1]) {
+      for (const signZ of [-1, 1]) {
+        triangle(
+          [
+            [signX * half[0], signY * inset[1], signZ * inset[2]],
+            [signX * inset[0], signY * half[1], signZ * inset[2]],
+            [signX * inset[0], signY * inset[1], signZ * half[2]],
+          ],
+          normalize([signX, signY, signZ]),
+        );
+      }
+    }
+  }
+
+  return finishGeometry(positions, normals, indices);
+}
+
 export function createCylinder(radiusTop, radiusBottom, height, segments = 16, caps = true) {
   const positions = [];
   const normals = [];

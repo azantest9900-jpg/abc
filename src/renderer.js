@@ -31,6 +31,7 @@ const FRAGMENT_SHADER = `
   uniform vec3 uCameraPosition;
   uniform float uSelected;
   uniform float uUnlit;
+  uniform vec2 uMaterial;
 
   void main() {
     if (uUnlit > 0.5) {
@@ -43,7 +44,7 @@ const FRAGMENT_SHADER = `
       float diffuse = max(dot(normal, keyDirection), 0.0);
       float fill = max(dot(normal, fillDirection), 0.0);
       vec3 halfDirection = normalize(keyDirection + viewDirection);
-      float specular = pow(max(dot(normal, halfDirection), 0.0), 32.0) * 0.35;
+      float specular = pow(max(dot(normal, halfDirection), 0.0), uMaterial.y) * uMaterial.x;
       float rim = pow(1.0 - max(dot(normal, viewDirection), 0.0), 3.0) * 0.18;
       vec3 base = uColor;
       if (uSelected > 0.5) {
@@ -124,6 +125,7 @@ export class EngineRenderer {
       model: gl.getUniformLocation(this.program, 'uModel'),
       normalMatrix: gl.getUniformLocation(this.program, 'uNormalMatrix'),
       color: gl.getUniformLocation(this.program, 'uColor'),
+      material: gl.getUniformLocation(this.program, 'uMaterial'),
       cameraPosition: gl.getUniformLocation(this.program, 'uCameraPosition'),
       selected: gl.getUniformLocation(this.program, 'uSelected'),
       unlit: gl.getUniformLocation(this.program, 'uUnlit'),
@@ -265,6 +267,8 @@ export class EngineRenderer {
       gl.uniformMatrix4fv(locations.model, false, model);
       gl.uniformMatrix3fv(locations.normalMatrix, false, normalMatrix);
       gl.uniform3fv(locations.color, mesh.color);
+      const material = mesh.material || { specular: 0.35, shininess: 32 };
+      gl.uniform2fv(locations.material, [material.specular, material.shininess]);
       gl.uniform1f(locations.selected, part.id === state.selectedId ? 1 : 0);
       gl.uniform1f(locations.unlit, 0);
       this.bindGeometry(item);

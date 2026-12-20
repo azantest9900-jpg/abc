@@ -13,6 +13,7 @@ Open [http://127.0.0.1:8080](http://127.0.0.1:8080). Node.js 18 or newer is only
 ## Features
 
 - Switch between 2-stroke, 4-stroke, and diesel concept models.
+- Inspect chamfered castings, fasteners, manifold flanges, internal rotating parts, valve springs, and diesel turbo plumbing.
 - Orbit, zoom, auto-rotate, reset the camera, and toggle wireframe rendering.
 - Explode the assembly to inspect internal and external components.
 - Select, focus, isolate, show, or hide individual component groups.
@@ -21,7 +22,7 @@ Open [http://127.0.0.1:8080](http://127.0.0.1:8080). Node.js 18 or newer is only
 
 ## Performance notes
 
-The renderer uses raw WebGL, small indexed meshes, no shadow maps, no post-processing, and no runtime downloads. Start with **Low · older hardware** on an i3-2100 class machine with 8GB DDR3, then raise the pixel ratio if the GPU keeps up.
+The renderer uses raw WebGL, indexed meshes, material-aware lighting, no shadow maps, no post-processing, and no runtime downloads. Start with **Low · older hardware** on an i3-2100 class machine with 8GB DDR3, then raise the pixel ratio if the GPU keeps up.
 
 ## Accuracy note
 
