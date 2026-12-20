@@ -1,1 +1,35 @@
-# abc
+# MD 550 Engine Explorer
+
+A dependency-free WebGL concept viewer for three illustrative MD 550 engine versions: 2-stroke, 4-stroke, and diesel. The app uses procedural low-polygon geometry, so it has no external model, font, or network dependencies.
+
+## Run locally
+
+```bash
+npm start
+```
+
+Open [http://127.0.0.1:8080](http://127.0.0.1:8080). Node.js 18 or newer is only needed for the local static server; there is no install or build step.
+
+## Features
+
+- Switch between 2-stroke, 4-stroke, and diesel concept models.
+- Orbit, zoom, auto-rotate, reset the camera, and toggle wireframe rendering.
+- Explode the assembly to inspect internal and external components.
+- Select, focus, isolate, show, or hide individual component groups.
+- Low, medium, and high pixel-ratio quality settings for older hardware.
+- Keyboard shortcuts: `1` / `2` / `3` switch versions, `R` resets the view, `E` toggles the exploded view, `W` toggles wireframe, and `Space` toggles auto-rotation.
+
+## Performance notes
+
+The renderer uses raw WebGL, small indexed meshes, no shadow maps, no post-processing, and no runtime downloads. Start with **Low · older hardware** on an i3-2100 class machine with 8GB DDR3, then raise the pixel ratio if the GPU keeps up.
+
+## Accuracy note
+
+This is a concept visualization, not a CAD or engineering model. Variant geometry is illustrative until verified MD 550 drawings, specifications, or source models are supplied. Do not use it for manufacturing, repair, or safety decisions.
+
+## Verification
+
+```bash
+npm run check
+npm test
+```

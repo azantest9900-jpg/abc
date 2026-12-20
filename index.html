@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Interactive 3D concept viewer for illustrative MD 550 engine versions." />
+    <title>MD 550 Engine Explorer</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">MD</div>
+          <div>
+            <h1>MD 550 Engine Explorer</h1>
+            <p>Interactive 3D concept models</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span id="variant-badge" class="badge">4-Stroke</span>
+          <button id="fullscreen-button" class="button secondary" type="button">Fullscreen</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="panel left-panel">
+          <section>
+            <div class="section-heading">
+              <h2>Engine version</h2>
+              <span>01</span>
+            </div>
+            <div id="variant-list" class="variant-list"></div>
+          </section>
+
+          <section class="quality-section">
+            <label for="quality-select">Render quality</label>
+            <select id="quality-select">
+              <option value="low">Low · older hardware</option>
+              <option value="medium" selected>Medium · balanced</option>
+              <option value="high">High · sharper pixels</option>
+            </select>
+          </section>
+
+          <section class="about-card">
+            <h3>Concept visualization</h3>
+            <p>Select a version, orbit the model, and explode the assembly to inspect major components.</p>
+            <p class="warning">Geometry is illustrative until verified MD 550 CAD data is supplied.</p>
+          </section>
+        </aside>
+
+        <section class="panel viewport-panel">
+          <canvas id="viewport" aria-label="Interactive 3D MD 550 engine"></canvas>
+          <div class="viewport-top">
+            <div class="viewport-stat"><span id="fps">--</span> FPS</div>
+            <div class="viewport-stat"><span id="mesh-count">--</span> parts</div>
+            <div id="quality-badge" class="badge">Medium</div>
+          </div>
+          <div id="webgl-error" class="webgl-error" hidden></div>
+          <div class="viewport-bottom">
+            <div class="toolbar">
+              <button id="reset-view" class="button secondary" type="button">Reset view</button>
+              <button id="toggle-rotate" class="button secondary" type="button">Auto-rotate: On</button>
+              <button id="toggle-wireframe" class="button secondary" type="button">Wireframe</button>
+              <button id="show-all" class="button secondary" type="button">Show all</button>
+            </div>
+            <div class="explode-control">
+              <label for="explode-range">Exploded view <output id="explode-value">0%</output></label>
+              <input id="explode-range" type="range" min="0" max="100" value="0" />
+            </div>
+          </div>
+          <div class="viewport-hint">Drag to orbit · Scroll to zoom · 1 / 2 / 3 switch versions</div>
+        </section>
+
+        <aside class="panel right-panel">
+          <section class="components-section">
+            <div class="section-heading">
+              <h2>Components</h2>
+              <span id="component-count">0</span>
+            </div>
+            <div id="component-list" class="component-list"></div>
+          </section>
+          <section id="component-details" class="details-panel">
+            <h3>Inspect a component</h3>
+            <p id="detail-description">Select a component to highlight it and view its description.</p>
+            <div id="detail-actions" class="detail-actions" hidden>
+              <button id="focus-component" class="button primary" type="button">Focus</button>
+              <button id="isolate-component" class="button secondary" type="button">Isolate</button>
+            </div>
+          </section>
+        </aside>
+      </main>
+
+      <footer class="status-bar">
+        <span>WebGL · No external assets · Low-polygon real-time rendering</span>
+        <span id="quality-label">Quality: Medium</span>
+      </footer>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
