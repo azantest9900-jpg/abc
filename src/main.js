@@ -9,6 +9,7 @@ const elements = {
   variantList: byId('variant-list'),
   variantBadge: byId('variant-badge'),
   componentList: byId('component-list'),
+  componentSearch: byId('component-search'),
   componentCount: byId('component-count'),
   meshCount: byId('mesh-count'),
   componentDetails: byId('component-details'),
@@ -21,6 +22,8 @@ const elements = {
   qualityLabel: byId('quality-label'),
   fps: byId('fps'),
   rotateButton: byId('toggle-rotate'),
+  animationButton: byId('toggle-animation'),
+  cutawayButton: byId('toggle-cutaway'),
   wireframeButton: byId('toggle-wireframe'),
   webglError: byId('webgl-error'),
 };
@@ -54,14 +57,21 @@ const state = {
   explode: 0,
   wireframe: false,
   autoRotate: !reducedMotion,
+  animate: false,
+  animationTime: 0,
+  cutaway: false,
+  componentFilter: '',
   selectedId: null,
 };
+
+const CUTAWAY_PARTS = new Set(['block', 'head', 'valve-cover', 'oil-pan', 'bellhousing']);
 
 let scene = buildEngine(state.variantId);
 let renderer = null;
 let interacting = false;
 const pointers = new Map();
 let lastPinchDistance = 0;
+let cutawayVisibility = null;
 
 try {
   renderer = new EngineRenderer(canvas);
@@ -145,10 +155,16 @@ function buildComponentList() {
 }
 
 function updateComponentList() {
+  let visibleCount = 0;
   for (const row of elements.componentList.querySelectorAll('.component-row')) {
     const part = scene.parts.find((item) => item.id === row.dataset.id);
     if (!part) {
       continue;
+    }
+    const matches = !state.componentFilter || `${part.name} ${part.category}`.toLowerCase().includes(state.componentFilter);
+    row.hidden = !matches;
+    if (matches) {
+      visibleCount += 1;
     }
     row.querySelector('.component-focus').classList.toggle('selected', part.id === state.selectedId);
     const visibilityButton = row.querySelector('.visibility-toggle');
@@ -156,6 +172,9 @@ function updateComponentList() {
     visibilityButton.textContent = part.visible === false ? '○' : '●';
     visibilityButton.setAttribute('aria-pressed', String(part.visible !== false));
   }
+  elements.componentCount.textContent = state.componentFilter
+    ? `${visibleCount}/${scene.parts.length}`
+    : String(scene.parts.length);
 }
 
 function updateDetails() {
@@ -198,6 +217,11 @@ function setVariant(id) {
   }
   state.variantId = id;
   state.selectedId = null;
+  state.cutaway = false;
+  state.animationTime = 0;
+  state.componentFilter = '';
+  cutawayVisibility = null;
+  elements.componentSearch.value = '';
   state.explode = 0;
   elements.explodeRange.value = '0';
   elements.explodeValue.textContent = '0%';
@@ -211,13 +235,17 @@ function setVariant(id) {
   buildComponentList();
   updateVariantUI();
   updateDetails();
+  updateToolbar();
 }
 
 function showAllParts() {
+  state.cutaway = false;
+  cutawayVisibility = null;
   for (const part of scene.parts) {
     part.visible = true;
   }
   updateComponentList();
+  updateToolbar();
 }
 
 function isolateSelectedPart() {
@@ -230,9 +258,47 @@ function isolateSelectedPart() {
   updateComponentList();
 }
 
+function toggleAnimation() {
+  state.animate = !state.animate;
+  updateToolbar();
+}
+
+function toggleCutaway() {
+  state.cutaway = !state.cutaway;
+  if (state.cutaway) {
+    cutawayVisibility = new Map(scene.parts.map((part) => [part.id, part.visible]));
+    for (const part of scene.parts) {
+      if (CUTAWAY_PARTS.has(part.id)) {
+        part.visible = false;
+      }
+    }
+  } else {
+    for (const part of scene.parts) {
+      part.visible = cutawayVisibility?.get(part.id) ?? true;
+    }
+    cutawayVisibility = null;
+  }
+  updateComponentList();
+  updateToolbar();
+}
+
+function takeSnapshot() {
+  if (!renderer) {
+    return;
+  }
+  renderer.render(state);
+  const link = document.createElement('a');
+  link.download = `md-550-${state.variantId}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
 function updateToolbar() {
   elements.rotateButton.textContent = `Auto-rotate: ${state.autoRotate ? 'On' : 'Off'}`;
   elements.rotateButton.classList.toggle('active', state.autoRotate);
+  elements.animationButton.textContent = `Animate: ${state.animate ? 'On' : 'Off'}`;
+  elements.animationButton.classList.toggle('active', state.animate);
+  elements.cutawayButton.classList.toggle('active', state.cutaway);
   elements.wireframeButton.classList.toggle('active', state.wireframe);
 }
 
@@ -255,6 +321,13 @@ byId('isolate-component').addEventListener('click', isolateSelectedPart);
 elements.rotateButton.addEventListener('click', () => {
   state.autoRotate = !state.autoRotate;
   updateToolbar();
+});
+elements.animationButton.addEventListener('click', toggleAnimation);
+elements.cutawayButton.addEventListener('click', toggleCutaway);
+byId('snapshot').addEventListener('click', takeSnapshot);
+elements.componentSearch.addEventListener('input', (event) => {
+  state.componentFilter = event.target.value.trim().toLowerCase();
+  updateComponentList();
 });
 elements.wireframeButton.addEventListener('click', () => {
   state.wireframe = !state.wireframe;
@@ -333,6 +406,8 @@ window.addEventListener('keydown', (event) => {
     state.wireframe = !state.wireframe;
     updateToolbar();
   }
+  if (key === 'a') toggleAnimation();
+  if (key === 'c') toggleCutaway();
   if (key === 'e') {
     const value = state.explode > 0 ? 0 : 65;
     state.explode = value / 100;
@@ -359,6 +434,9 @@ function frame(now) {
   const delta = Math.min((now - previousTime) / 1000, 0.05);
   previousTime = now;
   if (renderer) {
+    if (state.animate) {
+      state.animationTime += delta;
+    }
     if (state.autoRotate && !interacting) {
       state.yaw += delta * 0.18;
     }

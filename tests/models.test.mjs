@@ -15,19 +15,25 @@ for (const variant of VARIANTS) {
 
     if (variant.id === 'two-stroke') {
       assert.ok(ids.has('ports'));
+      assert.ok(ids.has('reed-valve'));
+      assert.ok(!ids.has('camshaft'));
       assert.ok(!ids.has('valvetrain'));
       assert.ok(!ids.has('timing'));
       assert.ok(!ids.has('turbo'));
     }
     if (variant.id === 'four-stroke') {
+      assert.ok(ids.has('camshaft'));
       assert.ok(ids.has('valvetrain'));
       assert.ok(ids.has('timing'));
+      assert.ok(!ids.has('diesel-auxiliary'));
       assert.ok(ids.has('spark-plugs'));
       assert.ok(!ids.has('injectors'));
     }
     if (variant.id === 'diesel') {
+      assert.ok(ids.has('camshaft'));
       assert.ok(ids.has('valvetrain'));
       assert.ok(ids.has('timing'));
+      assert.ok(ids.has('diesel-auxiliary'));
       assert.ok(ids.has('injectors'));
       assert.ok(ids.has('turbo'));
       assert.ok(ids.has('fuel-system'));
@@ -38,6 +44,9 @@ for (const variant of VARIANTS) {
       assert.ok(part.center.every(Number.isFinite));
       assert.ok(part.radius > 0);
       assert.ok(part.meshes.length > 0);
+      if (part.id === 'crankshaft' || part.id === 'camshaft') {
+        assert.equal(part.animation.axis, 'x');
+      }
       for (const mesh of part.meshes) {
         const { positions, normals, indices } = mesh.geometry;
         assert.equal(positions.length, normals.length);

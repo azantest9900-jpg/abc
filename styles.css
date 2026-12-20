@@ -263,6 +263,21 @@ select {
   font-size: 12px;
 }
 
+.component-search {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 9px 10px;
+  border: 1px solid #26364b;
+  border-radius: 9px;
+  background: #0d1725;
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.component-search::placeholder {
+  color: #64748b;
+}
+
 .about-card {
   margin-top: auto;
   padding: 12px;

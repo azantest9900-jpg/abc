@@ -13,12 +13,13 @@ Open [http://127.0.0.1:8080](http://127.0.0.1:8080). Node.js 18 or newer is only
 ## Features
 
 - Switch between 2-stroke, 4-stroke, and diesel concept models.
-- Inspect chamfered castings, gaskets, timing drive, cooling hoses, wiring, starter, bellhousing, fasteners, internal rotating parts, valve springs, and diesel turbo plumbing.
+- Inspect chamfered castings, gaskets, timing drive, cooling hoses, wiring, starter, bellhousing, fasteners, internal rotating parts, valve springs, 2-stroke reed valves, and diesel EGR/intercooler plumbing.
 - Orbit, zoom, auto-rotate, reset the camera, and toggle wireframe rendering.
+- Animate the crankshaft and camshaft, use cutaway mode, filter components, and export PNG snapshots.
 - Explode the assembly to inspect internal and external components.
 - Select, focus, isolate, show, or hide individual component groups.
 - Low, medium, and high pixel-ratio quality settings for older hardware.
-- Keyboard shortcuts: `1` / `2` / `3` switch versions, `R` resets the view, `E` toggles the exploded view, `W` toggles wireframe, and `Space` toggles auto-rotation.
+- Keyboard shortcuts: `1` / `2` / `3` switch versions, `R` resets the view, `E` toggles the exploded view, `W` toggles wireframe, `A` toggles animation, `C` toggles cutaway mode, and `Space` toggles auto-rotation.
 
 ## Performance notes
 

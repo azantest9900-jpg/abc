@@ -295,6 +295,23 @@ function createValveCover() {
   );
 }
 
+function createCamshaft() {
+  const camshaft = part(
+    'camshaft',
+    'Camshaft and lobes',
+    'Valvetrain',
+    'Illustrative overhead camshaft and lobes. Enable animation to rotate the camshaft around its axis.',
+    [0, 1.5, -0.45],
+    [0, 2.0, -0.8],
+    [
+      cylinder(0.12, 0.12, 4.8, 20, C.crank, [0, 0, 0], X_AXIS),
+      ...CYLINDER_X.map((x) => cylinder(0.22, 0.22, 0.18, 16, C.steel, [x, 0, 0.10], X_AXIS)),
+    ],
+  );
+  camshaft.animation = { axis: 'x', speed: 1, pivot: [0, 0, 0] };
+  return camshaft;
+}
+
 function createValvetrain() {
   const valves = CYLINDER_X.flatMap((x) => [-1, 1].flatMap((side) => [
     cylinder(0.05, 0.14, 0.65, 12, C.valve, [x, 1.05, side * 0.35]),
@@ -302,14 +319,12 @@ function createValvetrain() {
   ]));
   return part(
     'valvetrain',
-    'Camshaft and valves',
+    'Valves and springs',
     'Valvetrain',
-    'Illustrative overhead camshaft, lobes, eight valves, and valve springs. Actual geometry requires MD 550 specifications.',
+    'Illustrative eight valves, valve springs, and camshaft bearing caps. Actual geometry requires MD 550 specifications.',
     [0, 0, 0],
     [0, 2.0, -0.8],
     [
-      cylinder(0.12, 0.12, 4.8, 20, C.crank, [0, 1.5, -0.45], X_AXIS),
-      ...CYLINDER_X.map((x) => cylinder(0.22, 0.22, 0.18, 16, C.steel, [x, 1.5, -0.35], X_AXIS)),
       ...CYLINDER_X.map((x) => beveledBox(0.28, 0.28, 0.35, 0.03, C.head, [x, 1.5, -0.45], undefined, M.casting)),
       ...valves,
     ],
@@ -531,6 +546,40 @@ function createServiceDetails() {
   );
 }
 
+function createTwoStrokeAuxiliary() {
+  return part(
+    'reed-valve',
+    'Reed valve block',
+    'Gas exchange',
+    'Illustrative 2-stroke reed-valve block and intake tube for crankcase induction.',
+    [0, 0, 0],
+    [0, 0.5, 2.4],
+    [
+      beveledBox(3.8, 0.45, 0.25, 0.04, C.darkSteel, [0, 0.9, 1.25], undefined, M.casting),
+      ...CYLINDER_X.map((x) => box(0.45, 0.28, 0.05, C.steel, [x, 0.9, 1.39], undefined, M.steel)),
+      cylinderBetween([-2.0, 0.9, 1.25], [2.0, 0.9, 1.25], 0.08, C.intake, 12, M.painted),
+    ],
+  );
+}
+
+function createDieselAuxiliary() {
+  return part(
+    'diesel-auxiliary',
+    'EGR and intercooler pipes',
+    'Air system',
+    'Illustrative diesel EGR valve and intercooler piping routed between the turbo and intake system.',
+    [0, 0, 0],
+    [1.0, 1.0, -2.0],
+    [
+      cylinder(0.20, 0.20, 0.35, 20, C.darkSteel, [1.4, 0.8, -1.0], Z_AXIS),
+      cylinderBetween([1.4, 0.8, -1.0], [1.4, 1.2, -0.2], 0.10, C.exhaust, 12, M.casting),
+      cylinderBetween([1.4, 1.2, -0.2], [0.8, 1.25, 1.1], 0.10, C.intake, 12, M.painted),
+      cylinderBetween([2.2, 1.4, -1.4], [2.8, 1.0, 0.8], 0.14, C.turbo, 16, M.painted),
+      cylinderBetween([2.8, 1.0, 0.8], [-2.35, 1.25, 1.1], 0.14, C.intake, 16, M.painted),
+    ],
+  );
+}
+
 function mergePartMeshes(meshes) {
   const groups = new Map();
   for (const item of meshes) {
@@ -621,12 +670,17 @@ export function buildEngine(variantId = 'four-stroke') {
     createServiceDetails(),
   ];
 
+  const crankshaft = parts.find((item) => item.id === 'crankshaft');
+  if (crankshaft) {
+    crankshaft.animation = { axis: 'x', speed: 1, pivot: [0, 0, 0] };
+  }
+
   if (variant.id === 'two-stroke') {
-    parts.push(createPorts(), createSparkPlugs());
+    parts.push(createPorts(), createSparkPlugs(), createTwoStrokeAuxiliary());
   } else {
-    parts.push(createValveCover(), createValvetrain(), createTimingDrive());
+    parts.push(createValveCover(), createCamshaft(), createValvetrain(), createTimingDrive());
     if (variant.id === 'diesel') {
-      parts.push(createInjectors(), createTurbo(), createFuelSystem());
+      parts.push(createInjectors(), createTurbo(), createFuelSystem(), createDieselAuxiliary());
     } else {
       parts.push(createSparkPlugs());
     }

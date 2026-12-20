@@ -2,6 +2,9 @@ import {
   mat4LookAt,
   mat4Multiply,
   mat4Perspective,
+  mat4RotationX,
+  mat4RotationY,
+  mat4RotationZ,
   mat4Translation,
 } from './math.js';
 
@@ -136,6 +139,7 @@ export class EngineRenderer {
       alpha: false,
       antialias: true,
       depth: true,
+      preserveDrawingBuffer: true,
       powerPreference: 'high-performance',
     };
     this.gl = canvas.getContext('webgl', options) || canvas.getContext('experimental-webgl', options);
@@ -321,7 +325,19 @@ export class EngineRenderer {
       }
       const position = part.position.map((value, axis) => value + part.explode[axis] * state.explode);
       const localModel = mat4Multiply(mat4Translation(mesh.position), mesh.rotation);
-      const model = mat4Multiply(mat4Translation(position), localModel);
+      let partTransform = mat4Translation(position);
+      if (state.animate && part.animation) {
+        const angle = (state.animationTime || 0) * part.animation.speed + (part.animation.phase || 0);
+        const rotations = { x: mat4RotationX, y: mat4RotationY, z: mat4RotationZ };
+        const rotate = rotations[part.animation.axis] || mat4RotationX;
+        const pivot = part.animation.pivot || [0, 0, 0];
+        const pivotTransform = mat4Multiply(
+          mat4Translation(pivot),
+          mat4Multiply(rotate(angle), mat4Translation(pivot.map((value) => -value))),
+        );
+        partTransform = mat4Multiply(mat4Translation(position), pivotTransform);
+      }
+      const model = mat4Multiply(partTransform, localModel);
       const normalMatrix = new Float32Array([
         model[0], model[1], model[2],
         model[4], model[5], model[6],
