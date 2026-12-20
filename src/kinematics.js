@@ -1,9 +1,13 @@
 import { add, normalize, scale, subtract } from './math.js';
 
-export const CRANK_PHASES = [0, Math.PI, Math.PI, 0];
-export const CRANK_CENTER_Y = -0.65;
-export const CRANK_PIN_OFFSET = [0, 0.3, 0.42];
 export const ROD_LENGTH = 0.9;
+export const CRANK_PIN_OFFSET = [0, 0.3, 0.42];
+export const CYLINDERS = [
+  { x: -0.8, bank: 1, phase: 0 },
+  { x: 0.8, bank: 1, phase: Math.PI },
+  { x: -0.8, bank: -1, phase: Math.PI },
+  { x: 0.8, bank: -1, phase: 0 },
+];
 
 export function rotateX(point, angle) {
   const cosine = Math.cos(angle);
@@ -15,20 +19,21 @@ export function rotateX(point, angle) {
   ];
 }
 
-export function getCrankPin(x, phase, angle) {
-  const offset = rotateX(CRANK_PIN_OFFSET, phase + angle);
-  return [x, CRANK_CENTER_Y + offset[1], offset[2]];
+export function getCrankPin(cylinder, angle) {
+  const offset = rotateX(CRANK_PIN_OFFSET, cylinder.phase + angle);
+  return [cylinder.x, offset[1], offset[2]];
 }
 
-export function getPistonPin(x, phase, angle, rodLength = ROD_LENGTH) {
-  const crank = getCrankPin(x, phase, angle);
-  const radicand = rodLength * rodLength - crank[2] * crank[2];
-  return [x, crank[1] + Math.sqrt(Math.max(0.0001, radicand)), 0];
+export function getPistonPin(cylinder, angle, rodLength = ROD_LENGTH) {
+  const crank = getCrankPin(cylinder, angle);
+  const radicand = rodLength * rodLength - crank[1] * crank[1];
+  const z = crank[2] + cylinder.bank * Math.sqrt(Math.max(0.0001, radicand));
+  return [cylinder.x, 0, z];
 }
 
-export function getInitialPositions(x, phase, rodLength = ROD_LENGTH) {
-  const crank = getCrankPin(x, phase, 0);
-  const piston = getPistonPin(x, phase, 0, rodLength);
+export function getInitialPositions(cylinder, rodLength = ROD_LENGTH) {
+  const crank = getCrankPin(cylinder, 0);
+  const piston = getPistonPin(cylinder, 0, rodLength);
   return {
     crank,
     piston,

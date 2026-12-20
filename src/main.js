@@ -48,7 +48,7 @@ const storedVariant = readStorage('md550-variant');
 const storedQuality = readStorage('md550-quality');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const state = {
-  variantId: VARIANTS.some((variant) => variant.id === storedVariant) ? storedVariant : 'four-stroke',
+  variantId: VARIANTS.some((variant) => variant.id === storedVariant) ? storedVariant : 'two-stroke',
   quality: ['low', 'medium', 'high'].includes(storedQuality) ? storedQuality : 'medium',
   yaw: 0.75,
   pitch: 0.35,
@@ -83,7 +83,7 @@ try {
 }
 
 function currentVariant() {
-  return VARIANTS.find((variant) => variant.id === state.variantId) || VARIANTS[1];
+  return VARIANTS.find((variant) => variant.id === state.variantId) || VARIANTS[0];
 }
 
 function currentPart() {
@@ -348,6 +348,24 @@ byId('fullscreen-button').addEventListener('click', async () => {
     }
   } catch {
     return;
+  }
+});
+
+const referenceModal = byId('reference-modal');
+byId('references-button').addEventListener('click', () => {
+  referenceModal.hidden = false;
+});
+byId('close-references').addEventListener('click', () => {
+  referenceModal.hidden = true;
+});
+referenceModal.addEventListener('click', (event) => {
+  if (event.target === referenceModal) {
+    referenceModal.hidden = true;
+  }
+});
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    referenceModal.hidden = true;
   }
 });
 

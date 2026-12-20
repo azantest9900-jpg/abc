@@ -1,6 +1,6 @@
 # MD 550 Engine Explorer
 
-A dependency-free WebGL concept viewer for three illustrative MD 550 engine versions: 2-stroke, 4-stroke, and diesel. The app uses procedural low-polygon geometry, so it has no external model, font, or network dependencies.
+A dependency-free WebGL viewer for the reference-based horizontally opposed four-cylinder, air-cooled MD 550 two-stroke layout, plus 4-stroke and diesel concept derivatives. The app uses procedural low-polygon geometry and includes the uploaded reference drawings, so it has no external model, font, or network dependencies.
 
 ## Run locally
 
@@ -12,7 +12,8 @@ Open [http://127.0.0.1:8080](http://127.0.0.1:8080). Node.js 18 or newer is only
 
 ## Features
 
-- Switch between 2-stroke, 4-stroke, and diesel concept models.
+- Switch between the reference-based MD 550 2-stroke layout and 4-stroke/diesel concept derivatives.
+- Open the uploaded side, front, orthographic, and composite reference drawings in the in-app gallery.
 - Inspect chamfered castings, gaskets, timing drive, cooling hoses, wiring, starter, bellhousing, fasteners, internal rotating parts, valve springs, 2-stroke reed valves, and diesel EGR/intercooler plumbing.
 - Orbit, zoom, auto-rotate, reset the camera, and toggle wireframe rendering.
 - Animate the crankshaft, camshaft, pistons, connecting rods, and valves with phased slider-crank kinematics; use cutaway mode, filter components, and export PNG snapshots.
@@ -27,7 +28,7 @@ The renderer uses raw WebGL, indexed meshes merged by material to limit draw cal
 
 ## Accuracy note
 
-This is a concept visualization, not a CAD or engineering model. Variant geometry is illustrative until verified MD 550 drawings, specifications, or source models are supplied. Do not use it for manufacturing, repair, or safety decisions.
+This is a concept visualization, not a CAD or engineering model. The opposed four-cylinder two-stroke layout is guided by the uploaded reference drawings; 4-stroke and diesel variants remain conceptual derivatives. Do not use this app for manufacturing, repair, or safety decisions.
 
 ## Verification
 

@@ -336,12 +336,12 @@ export class EngineRenderer {
         const animation = part.animation;
         const time = state.animationTime || 0;
         if (animation.type === 'piston') {
-          const piston = getPistonPin(animation.x, animation.phase, time);
-          position[1] += piston[1] - animation.initialPistonY;
+          const piston = getPistonPin(animation.cylinder, time);
+          position[2] += piston[2] - animation.initialPistonZ;
           partTransform = mat4Translation(position);
         } else if (animation.type === 'rod') {
-          const crank = getCrankPin(animation.x, animation.phase, time);
-          const piston = getPistonPin(animation.x, animation.phase, time);
+          const crank = getCrankPin(animation.cylinder, time);
+          const piston = getPistonPin(animation.cylinder, time);
           const midpoint = scale(add(crank, piston), 0.5);
           const direction = normalize(subtract(piston, crank));
           const deltaRotation = mat4RotationBetween(animation.initialDirection, direction);
@@ -351,8 +351,8 @@ export class EngineRenderer {
           );
           partTransform = mat4Multiply(mat4Translation(part.explode.map((value) => value * state.explode)), rodTransform);
         } else if (animation.type === 'valve') {
-          const valveAngle = time * (animation.speed || 0.5) + (animation.phase || 0);
-          position[1] -= Math.max(0, Math.sin(valveAngle)) * (animation.lift || 0.12);
+          const valveAngle = time * (animation.speed || 0.5) + animation.cylinder.phase;
+          position[2] -= animation.cylinder.bank * Math.max(0, Math.sin(valveAngle)) * (animation.lift || 0.10);
           partTransform = mat4Translation(position);
         } else {
           const angle = time * animation.speed + (animation.phase || 0);

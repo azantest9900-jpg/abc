@@ -18,7 +18,8 @@
           </div>
         </div>
         <div class="header-actions">
-          <span id="variant-badge" class="badge">4-Stroke</span>
+          <span id="variant-badge" class="badge">MD 550 · 2-Stroke</span>
+          <button id="references-button" class="button secondary" type="button">References</button>
           <button id="fullscreen-button" class="button secondary" type="button">Fullscreen</button>
         </div>
       </header>
@@ -99,6 +100,20 @@
         <span>WebGL · No external assets · Low-polygon real-time rendering</span>
         <span id="quality-label">Quality: Medium</span>
       </footer>
+    </div>
+    <div id="reference-modal" class="reference-modal" hidden>
+      <div class="reference-dialog" role="dialog" aria-modal="true" aria-labelledby="reference-title">
+        <div class="section-heading">
+          <h2 id="reference-title">MD 550 reference drawings</h2>
+          <button id="close-references" class="button secondary" type="button">Close</button>
+        </div>
+        <div class="reference-grid">
+          <figure><img src="./docs/reference/side.png" alt="MD 550 side-view engineering drawing" /><figcaption>Side view</figcaption></figure>
+          <figure><img src="./docs/reference/orthographic.png" alt="MD 550 orthographic engineering drawings" /><figcaption>Orthographic views</figcaption></figure>
+          <figure><img src="./docs/reference/front.png" alt="MD 550 front-view engineering drawing" /><figcaption>Front view</figcaption></figure>
+          <figure><img src="./docs/reference/composite.png" alt="MD 550 composite engineering drawings" /><figcaption>Composite reference</figcaption></figure>
+        </div>
+      </div>
     </div>
     <script type="module" src="./src/main.js"></script>
   </body>
