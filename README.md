@@ -14,6 +14,7 @@ Open [http://127.0.0.1:8080](http://127.0.0.1:8080). Node.js 18 or newer is only
 
 - Switch between the reference-based MD 550 2-stroke layout and 4-stroke/diesel concept derivatives.
 - Open the uploaded side, front, orthographic, and composite reference drawings in the in-app gallery.
+- Download the Sculta-generated opposed-engine GLB with 65 strict watertight parts and its studio preview.
 - Inspect chamfered castings, gaskets, timing drive, cooling hoses, wiring, starter, bellhousing, fasteners, internal rotating parts, valve springs, 2-stroke reed valves, and diesel EGR/intercooler plumbing.
 - Orbit, zoom, auto-rotate, reset the camera, and toggle wireframe rendering.
 - Animate the crankshaft, camshaft, pistons, connecting rods, and valves with phased slider-crank kinematics; use cutaway mode, filter components, and export PNG snapshots.

@@ -104,6 +104,10 @@ button {
 }
 
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   min-height: 34px;
   padding: 7px 11px;
   border: 1px solid transparent;
@@ -587,6 +591,15 @@ input[type="range"] {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+
+.reference-grid .reference-feature {
+  grid-column: 1 / -1;
+}
+
+.reference-grid .reference-feature img {
+  max-height: 420px;
+  object-fit: contain;
 }
 
 .reference-grid figure {
