@@ -59,6 +59,9 @@ const C = {
   port: [0.08, 0.10, 0.14],
   fuelLine: [0.85, 0.65, 0.20],
   mount: [0.16, 0.20, 0.25],
+  hose: [0.10, 0.12, 0.14],
+  wire: [0.08, 0.09, 0.11],
+  copper: [0.75, 0.45, 0.20],
 };
 
 const M = {
@@ -118,6 +121,8 @@ function createCommonParts() {
         beveledBox(4.6, 1.8, 1.7, 0.12, C.block),
         ...CYLINDER_X.map((x) => box(0.08, 1.5, 1.78, C.blockLight, [x, 0, 0], undefined, M.casting)),
         ...CYLINDER_X.map((x) => cylinder(0.16, 0.16, 0.06, 16, C.darkSteel, [x, 0, 0.91], Z_AXIS, true, M.casting)),
+        ...CYLINDER_X.map((x) => cylinder(0.16, 0.16, 0.06, 16, C.darkSteel, [x, 0, -0.91], Z_AXIS, true, M.casting)),
+        ...[-1.1, 1.1].map((x) => cylinder(0.08, 0.08, 0.06, 12, C.steel, [x, -0.55, 0.86], Z_AXIS)),
       ],
     ),
     part(
@@ -186,6 +191,8 @@ function createCommonParts() {
       CYLINDER_X.flatMap((x) => [
         cylinder(0.38, 0.38, 0.55, 24, C.piston, [x, 0.15, 0]),
         cylinder(0.40, 0.40, 0.07, 24, C.darkSteel, [x, 0.36, 0]),
+        cylinder(0.40, 0.40, 0.05, 24, C.darkSteel, [x, 0.27, 0]),
+        cylinder(0.30, 0.30, 0.08, 20, C.piston, [x, 0.46, 0]),
         cylinder(0.10, 0.10, 0.5, 12, C.darkSteel, [x, 0.15, 0], Z_AXIS),
       ]),
     ),
@@ -198,6 +205,7 @@ function createCommonParts() {
       [0, -0.2, 1.2],
       CYLINDER_X.flatMap((x) => [
         cylinderBetween([x, -0.35, 0.42], [x, 0.15, 0], 0.09, C.rod),
+        cylinder(0.15, 0.15, 0.50, 12, C.rod, [x, -0.35, 0.42], X_AXIS),
         cylinder(0.12, 0.12, 0.3, 12, C.rod, [x, 0.15, 0], Z_AXIS),
       ]),
     ),
@@ -212,6 +220,8 @@ function createCommonParts() {
         beveledBox(4.2, 0.35, 0.35, 0.05, C.intake, [0, 1.25, 1.1], undefined, M.painted),
         ...CYLINDER_X.map((x) => cylinderBetween([x, 1.25, 1.1], [x, 1.1, 0.75], 0.12, C.intake, 12, M.painted)),
         ...CYLINDER_X.map((x) => cylinder(0.16, 0.16, 0.08, 16, C.intake, [x, 1.1, 0.75], Z_AXIS, true, M.painted)),
+        cylinder(0.28, 0.28, 0.30, 24, C.intake, [-2.35, 1.25, 1.1], X_AXIS, true, M.painted),
+        cylinder(0.32, 0.32, 0.06, 24, C.darkSteel, [-2.52, 1.25, 1.1], X_AXIS),
       ],
     ),
     part(
@@ -237,6 +247,7 @@ function createCommonParts() {
       [
         cylinder(0.28, 0.28, 0.7, 24, C.oil, [0, 0, 0], undefined, true, M.painted),
         cylinder(0.30, 0.30, 0.08, 20, C.darkSteel, [0, 0.39, 0]),
+        cylinder(0.22, 0.22, 0.15, 20, C.darkSteel, [0, -0.42, 0]),
       ],
     ),
     part(
@@ -299,6 +310,7 @@ function createValvetrain() {
     [
       cylinder(0.12, 0.12, 4.8, 20, C.crank, [0, 1.5, -0.45], X_AXIS),
       ...CYLINDER_X.map((x) => cylinder(0.22, 0.22, 0.18, 16, C.steel, [x, 1.5, -0.35], X_AXIS)),
+      ...CYLINDER_X.map((x) => beveledBox(0.28, 0.28, 0.35, 0.03, C.head, [x, 1.5, -0.45], undefined, M.casting)),
       ...valves,
     ],
   );
@@ -316,6 +328,8 @@ function createSparkPlugs() {
       cylinder(0.09, 0.09, 0.45, 14, C.spark, [x, 1.95, 0], undefined, true, M.painted),
       cylinder(0.12, 0.12, 0.18, 14, C.steel, [x, 1.65, 0]),
       cylinder(0.14, 0.14, 0.10, 6, C.darkSteel, [x, 1.56, 0]),
+      cylinder(0.12, 0.12, 0.30, 16, C.darkSteel, [x, 2.15, 0.45]),
+      cylinderBetween([x, 2.15, 0.45], [x, 1.95, 0], 0.025, C.wire, 6, M.rubber),
     ]),
   );
 }
@@ -368,6 +382,8 @@ function createTurbo() {
       cylinderBetween([0, 0, 0.35], [0, 0, 1.1], 0.16, C.turbo, 16, M.painted),
       cylinderBetween([0.65, 0, 0], [1.15, 0, -0.35], 0.14, C.exhaust, 16, M.casting),
       cylinder(0.12, 0.12, 0.35, 12, C.darkSteel, [0.1, 0.45, 0]),
+      cylinderBetween([0.65, 0, 0], [1.4, -0.4, -0.6], 0.14, C.exhaust, 16, M.casting),
+      cylinderBetween([0.1, 0.45, 0], [0.1, 1.0, 0.2], 0.04, C.fuelLine, 8),
     ],
   );
 }
@@ -383,18 +399,196 @@ function createFuelSystem() {
     [
       beveledBox(0.6, 0.7, 0.5, 0.05, C.darkSteel, [-2.0, 0.8, 1.0]),
       cylinder(0.20, 0.20, 0.14, 20, C.steel, [-2.38, 0.8, 1.0], X_AXIS),
+      cylinder(0.09, 0.09, 4.4, 20, C.fuelLine, [0, 1.95, 0.35], X_AXIS),
+      ...CYLINDER_X.map((x) => cylinderBetween([x, 1.95, 0.35], [x, 1.75, 0], 0.025, C.fuelLine, 8)),
       ...CYLINDER_X.map((x) => cylinderBetween([-2.0, 0.8, 1.0], [x, 1.75, 0], 0.025, C.fuelLine, 8)),
       ...CYLINDER_X.map((x) => cylinder(0.06, 0.06, 0.12, 10, C.fuelLine, [x, 2.02, 0])),
     ],
   );
 }
 
+function createGaskets() {
+  return part(
+    'gaskets',
+    'Gaskets and seals',
+    'Sealing',
+    'Illustrative head gasket, oil-pan gasket, and cylinder-bore seals for exploded assembly inspection.',
+    [0, 0, 0],
+    [0, 0.6, 0],
+    [
+      beveledBox(4.55, 0.06, 1.65, 0.02, C.hose, [0, 1.43, 0], undefined, M.rubber),
+      beveledBox(4.15, 0.05, 1.35, 0.02, C.hose, [0, -0.82, 0], undefined, M.rubber),
+      ...CYLINDER_X.map((x) => mesh(createTorus(0.44, 0.025, 24, 6), C.hose, [x, 1.43, 0], undefined, M.rubber)),
+    ],
+  );
+}
+
+function createTimingDrive() {
+  return part(
+    'timing',
+    'Timing chain and sprockets',
+    'Valvetrain',
+    'Illustrative front timing drive with crank and cam sprockets, chain runs, and an oil-pump gear.',
+    [0, 0, 0],
+    [-1.8, 0.5, 0],
+    [
+      cylinder(0.34, 0.34, 0.14, 28, C.steel, [-2.55, -0.65, 0], X_AXIS),
+      cylinder(0.45, 0.45, 0.14, 32, C.steel, [-2.55, 1.5, -0.45], X_AXIS),
+      cylinder(0.24, 0.24, 0.12, 20, C.darkSteel, [-2.55, 0.45, 0.55], X_AXIS),
+      mesh(createTorus(0.34, 0.035, 28, 6), C.darkSteel, [-2.64, -0.65, 0], X_AXIS),
+      mesh(createTorus(0.45, 0.035, 32, 6), C.darkSteel, [-2.64, 1.5, -0.45], X_AXIS),
+      cylinderBetween([-2.64, -0.65, 0.34], [-2.64, 1.5, -0.05], 0.035, C.darkSteel, 8),
+      cylinderBetween([-2.64, 1.5, -0.85], [-2.64, -0.65, -0.34], 0.035, C.darkSteel, 8),
+      cylinderBetween([-2.64, -0.65, -0.34], [-2.64, 0.45, 0.55], 0.035, C.darkSteel, 8),
+      cylinderBetween([-2.64, 0.45, 0.55], [-2.64, -0.65, 0.34], 0.035, C.darkSteel, 8),
+      cylinder(0.30, 0.30, 0.20, 24, C.darkSteel, [-2.42, -0.65, 0.35], X_AXIS),
+    ],
+  );
+}
+
+function createCoolingSystem() {
+  return part(
+    'cooling',
+    'Cooling system',
+    'Cooling',
+    'Illustrative water pump, thermostat housing, and rubber coolant hoses routed around the engine.',
+    [0, 0, 0],
+    [0, 0.8, 2.4],
+    [
+      cylinder(0.28, 0.28, 0.25, 24, C.darkSteel, [-2.35, -0.2, 0.65], X_AXIS),
+      cylinderBetween([-2.35, -0.2, 0.65], [-1.2, 0.9, 1.0], 0.12, C.hose, 12, M.rubber),
+      cylinderBetween([-1.2, 0.9, 1.0], [1.8, 1.0, 1.0], 0.12, C.hose, 12, M.rubber),
+      cylinderBetween([1.8, 1.0, 1.0], [2.2, 0.2, 0.8], 0.12, C.hose, 12, M.rubber),
+      beveledBox(0.5, 0.35, 0.4, 0.05, C.intake, [0, 1.45, 0.8], undefined, M.painted),
+      cylinder(0.16, 0.16, 0.18, 16, C.steel, [0, 1.65, 0.8]),
+    ],
+  );
+}
+
+function createElectricalSystem() {
+  return part(
+    'electrical',
+    'Wiring and sensors',
+    'Electrical',
+    'Illustrative sensor harness, cylinder sensors, and engine control unit with routed wiring.',
+    [0, 0, 0],
+    [0, 1.2, 2.2],
+    [
+      ...CYLINDER_X.map((x) => cylinder(0.08, 0.08, 0.18, 12, C.darkSteel, [x, 0.35, 0.92], Z_AXIS)),
+      cylinderBetween([-2.0, 0.55, 1.0], [2.0, 0.55, 1.0], 0.035, C.wire, 8, M.rubber),
+      ...CYLINDER_X.map((x) => cylinderBetween([x, 0.35, 0.92], [x, 0.55, 1.0], 0.025, C.wire, 6, M.rubber)),
+      beveledBox(0.45, 0.35, 0.25, 0.03, C.darkSteel, [1.9, 0.75, 1.0], undefined, M.painted),
+    ],
+  );
+}
+
+function createStarter() {
+  return part(
+    'starter',
+    'Starter motor',
+    'Electrical',
+    'Illustrative starter motor, solenoid, and copper terminal.',
+    [0, 0, 0],
+    [1.2, -0.6, 1.4],
+    [
+      cylinder(0.22, 0.22, 0.8, 24, C.darkSteel, [1.9, -0.45, 0.95], X_AXIS),
+      cylinder(0.12, 0.12, 0.5, 16, C.steel, [1.9, -0.15, 0.95], X_AXIS),
+      cylinder(0.10, 0.10, 0.25, 12, C.copper, [2.35, -0.45, 0.95], X_AXIS),
+    ],
+  );
+}
+
+function createBellhousing() {
+  return part(
+    'bellhousing',
+    'Bellhousing and rear plate',
+    'Structure',
+    'Illustrative open bellhousing shell, rear plate, and flywheel ring interface.',
+    [0, 0, 0],
+    [1.8, 0, 0],
+    [
+      cylinder(0.85, 0.85, 0.35, 32, C.block, [2.45, -0.65, 0], X_AXIS, false, M.casting),
+      mesh(createTorus(0.78, 0.06, 32, 8), C.darkSteel, [2.65, -0.65, 0], X_AXIS, M.steel),
+      beveledBox(0.12, 1.6, 1.5, 0.03, C.head, [2.28, 0, 0], undefined, M.casting),
+    ],
+  );
+}
+
+function createServiceDetails() {
+  return part(
+    'service',
+    'Breather and dipstick',
+    'Service',
+    'Illustrative crankcase breather, vent hose, dipstick tube, and handle.',
+    [0, 0, 0],
+    [0, 1.5, -1.5],
+    [
+      cylinder(0.12, 0.12, 0.35, 16, C.darkSteel, [1.5, 1.0, -0.9]),
+      cylinderBetween([1.5, 1.15, -0.9], [1.5, 1.5, -1.2], 0.05, C.hose, 8, M.rubber),
+      cylinderBetween([1.8, -0.8, 0.9], [1.8, 0.8, 1.0], 0.025, C.steel, 8),
+      mesh(createTorus(0.10, 0.025, 16, 6), C.steel, [1.8, 0.85, 1.0], Z_AXIS),
+    ],
+  );
+}
+
+function mergePartMeshes(meshes) {
+  const groups = new Map();
+  for (const item of meshes) {
+    const key = [...item.color, item.material.specular, item.material.shininess].join(',');
+    if (!groups.has(key)) {
+      groups.set(key, []);
+    }
+    groups.get(key).push(item);
+  }
+
+  return [...groups.values()].map((group) => {
+    const positions = [];
+    const normals = [];
+    const indices = [];
+    for (const item of group) {
+      const matrix = mat4Multiply(mat4Translation(item.position), item.rotation);
+      const offset = positions.length / 3;
+      for (let index = 0; index < item.geometry.positions.length; index += 3) {
+        const point = transformPoint(matrix, [
+          item.geometry.positions[index],
+          item.geometry.positions[index + 1],
+          item.geometry.positions[index + 2],
+        ]);
+        const normal = transformPoint(item.rotation, [
+          item.geometry.normals[index],
+          item.geometry.normals[index + 1],
+          item.geometry.normals[index + 2],
+        ]);
+        const magnitude = length(normal);
+        positions.push(...point);
+        normals.push(...(magnitude > 1e-8 ? scale(normal, 1 / magnitude) : [0, 1, 0]));
+      }
+      for (const index of item.geometry.indices) {
+        indices.push(offset + index);
+      }
+    }
+    const first = group[0];
+    return {
+      geometry: {
+        positions: new Float32Array(positions),
+        normals: new Float32Array(normals),
+        indices: new Uint16Array(indices),
+      },
+      color: first.color,
+      position: [0, 0, 0],
+      rotation: mat4Identity(),
+      material: first.material,
+    };
+  });
+}
+
 function finalizePart(input) {
+  const meshes = mergePartMeshes(input.meshes);
   const min = [Infinity, Infinity, Infinity];
   const max = [-Infinity, -Infinity, -Infinity];
   const partMatrix = mat4Translation(input.position);
 
-  for (const item of input.meshes) {
+  for (const item of meshes) {
     const localMatrix = mat4Multiply(mat4Translation(item.position), item.rotation);
     const matrix = mat4Multiply(partMatrix, localMatrix);
     for (let index = 0; index < item.geometry.positions.length; index += 3) {
@@ -412,17 +606,25 @@ function finalizePart(input) {
 
   const center = scale(add(min, max), 0.5);
   const radius = Math.max(length(subtract(max, center)), 0.5);
-  return { ...input, center, radius };
+  return { ...input, meshes, center, radius };
 }
 
 export function buildEngine(variantId = 'four-stroke') {
   const variant = VARIANTS.find((item) => item.id === variantId) || VARIANTS[1];
-  const parts = createCommonParts();
+  const parts = [
+    ...createCommonParts(),
+    createGaskets(),
+    createCoolingSystem(),
+    createElectricalSystem(),
+    createStarter(),
+    createBellhousing(),
+    createServiceDetails(),
+  ];
 
   if (variant.id === 'two-stroke') {
     parts.push(createPorts(), createSparkPlugs());
   } else {
-    parts.push(createValveCover(), createValvetrain());
+    parts.push(createValveCover(), createValvetrain(), createTimingDrive());
     if (variant.id === 'diesel') {
       parts.push(createInjectors(), createTurbo(), createFuelSystem());
     } else {

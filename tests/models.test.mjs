@@ -9,17 +9,25 @@ for (const variant of VARIANTS) {
     assert.ok(scene.parts.length >= 14);
     const ids = new Set(scene.parts.map((part) => part.id));
 
+    for (const id of ['gaskets', 'cooling', 'electrical', 'starter', 'bellhousing', 'service']) {
+      assert.ok(ids.has(id));
+    }
+
     if (variant.id === 'two-stroke') {
       assert.ok(ids.has('ports'));
       assert.ok(!ids.has('valvetrain'));
+      assert.ok(!ids.has('timing'));
       assert.ok(!ids.has('turbo'));
     }
     if (variant.id === 'four-stroke') {
       assert.ok(ids.has('valvetrain'));
+      assert.ok(ids.has('timing'));
       assert.ok(ids.has('spark-plugs'));
       assert.ok(!ids.has('injectors'));
     }
     if (variant.id === 'diesel') {
+      assert.ok(ids.has('valvetrain'));
+      assert.ok(ids.has('timing'));
       assert.ok(ids.has('injectors'));
       assert.ok(ids.has('turbo'));
       assert.ok(ids.has('fuel-system'));
@@ -37,6 +45,7 @@ for (const variant of VARIANTS) {
         assert.ok(positions.every(Number.isFinite));
         assert.ok(normals.every(Number.isFinite));
         const vertexCount = positions.length / 3;
+        assert.ok(vertexCount <= 65535);
         assert.ok(indices.every((index) => index >= 0 && index < vertexCount));
       }
     }

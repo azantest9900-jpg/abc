@@ -101,6 +101,34 @@ function createWireIndices(indices) {
   return new Uint16Array(wire);
 }
 
+function createGridGeometry() {
+  const positions = [];
+  const normals = [];
+  const indices = [];
+  const size = 12;
+  const divisions = 12;
+  const y = -2.1;
+
+  for (let index = 0; index <= divisions; index += 1) {
+    const offset = -size / 2 + (index * size) / divisions;
+    const horizontal = positions.length / 3;
+    positions.push(-size / 2, y, offset, size / 2, y, offset);
+    normals.push(0, 1, 0, 0, 1, 0);
+    indices.push(horizontal, horizontal + 1);
+
+    const vertical = positions.length / 3;
+    positions.push(offset, y, -size / 2, offset, y, size / 2);
+    normals.push(0, 1, 0, 0, 1, 0);
+    indices.push(vertical, vertical + 1);
+  }
+
+  return {
+    positions: new Float32Array(positions),
+    normals: new Float32Array(normals),
+    indices: new Uint16Array(indices),
+  };
+}
+
 export class EngineRenderer {
   constructor(canvas) {
     this.canvas = canvas;
@@ -133,6 +161,7 @@ export class EngineRenderer {
     gl.enableVertexAttribArray(this.locations.position);
     gl.enableVertexAttribArray(this.locations.normal);
     this.gpuMeshes = [];
+    this.grid = this.uploadLineGeometry(createGridGeometry());
     this.quality = 'medium';
     this.pixelRatio = 1;
     this.setQuality('medium');
@@ -187,6 +216,28 @@ export class EngineRenderer {
       wireBuffer,
       indexCount: geometry.indices.length,
       wireIndexCount: wire.length,
+    };
+  }
+
+  uploadLineGeometry(geometry) {
+    const gl = this.gl;
+    const positionBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, geometry.positions, gl.STATIC_DRAW);
+
+    const normalBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, normalBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, geometry.normals, gl.STATIC_DRAW);
+
+    const indexBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, geometry.indices, gl.STATIC_DRAW);
+
+    return {
+      positionBuffer,
+      normalBuffer,
+      indexBuffer,
+      indexCount: geometry.indices.length,
     };
   }
 
@@ -250,6 +301,19 @@ export class EngineRenderer {
     gl.uniformMatrix4fv(locations.view, false, view);
     gl.uniform3fv(locations.cameraPosition, eye);
 
+    gl.uniformMatrix4fv(locations.model, false, mat4Translation([0, 0, 0]));
+    gl.uniformMatrix3fv(locations.normalMatrix, false, new Float32Array([
+      1, 0, 0,
+      0, 1, 0,
+      0, 0, 1,
+    ]));
+    gl.uniform3fv(locations.color, [0.12, 0.18, 0.26]);
+    gl.uniform1f(locations.selected, 0);
+    gl.uniform1f(locations.unlit, 1);
+    this.bindGeometry(this.grid);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.grid.indexBuffer);
+    gl.drawElements(gl.LINES, this.grid.indexCount, gl.UNSIGNED_SHORT, 0);
+
     for (const item of this.gpuMeshes) {
       const { part, mesh } = item;
       if (part.visible === false) {
@@ -286,7 +350,11 @@ export class EngineRenderer {
   }
 
   dispose() {
+    const gl = this.gl;
+    gl.deleteBuffer(this.grid.positionBuffer);
+    gl.deleteBuffer(this.grid.normalBuffer);
+    gl.deleteBuffer(this.grid.indexBuffer);
     this.disposeScene();
-    this.gl.deleteProgram(this.program);
+    gl.deleteProgram(this.program);
   }
 }
