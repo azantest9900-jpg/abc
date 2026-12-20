@@ -9,7 +9,7 @@ for (const variant of VARIANTS) {
     assert.ok(scene.parts.length >= 14);
     const ids = new Set(scene.parts.map((part) => part.id));
 
-    for (const id of ['gaskets', 'cooling', 'electrical', 'starter', 'bellhousing', 'service']) {
+    for (const id of ['gaskets', 'cooling', 'electrical', 'starter', 'bellhousing', 'service', 'piston-1', 'rod-1']) {
       assert.ok(ids.has(id));
     }
 
@@ -17,6 +17,7 @@ for (const variant of VARIANTS) {
       assert.ok(ids.has('ports'));
       assert.ok(ids.has('reed-valve'));
       assert.ok(!ids.has('camshaft'));
+      assert.ok(!ids.has('valve-pair-1'));
       assert.ok(!ids.has('valvetrain'));
       assert.ok(!ids.has('timing'));
       assert.ok(!ids.has('turbo'));
@@ -24,6 +25,7 @@ for (const variant of VARIANTS) {
     if (variant.id === 'four-stroke') {
       assert.ok(ids.has('camshaft'));
       assert.ok(ids.has('valvetrain'));
+      assert.ok(ids.has('valve-pair-1'));
       assert.ok(ids.has('timing'));
       assert.ok(!ids.has('diesel-auxiliary'));
       assert.ok(ids.has('spark-plugs'));
@@ -32,6 +34,7 @@ for (const variant of VARIANTS) {
     if (variant.id === 'diesel') {
       assert.ok(ids.has('camshaft'));
       assert.ok(ids.has('valvetrain'));
+      assert.ok(ids.has('valve-pair-1'));
       assert.ok(ids.has('timing'));
       assert.ok(ids.has('diesel-auxiliary'));
       assert.ok(ids.has('injectors'));
@@ -46,6 +49,15 @@ for (const variant of VARIANTS) {
       assert.ok(part.meshes.length > 0);
       if (part.id === 'crankshaft' || part.id === 'camshaft') {
         assert.equal(part.animation.axis, 'x');
+      }
+      if (part.id.startsWith('piston-')) {
+        assert.equal(part.animation.type, 'piston');
+      }
+      if (part.id.startsWith('rod-')) {
+        assert.equal(part.animation.type, 'rod');
+      }
+      if (part.id.startsWith('valve-pair-')) {
+        assert.equal(part.animation.type, 'valve');
       }
       for (const mesh of part.meshes) {
         const { positions, normals, indices } = mesh.geometry;

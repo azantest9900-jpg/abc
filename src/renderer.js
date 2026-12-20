@@ -1,12 +1,18 @@
 import {
+  add,
   mat4LookAt,
   mat4Multiply,
   mat4Perspective,
+  mat4RotationBetween,
   mat4RotationX,
   mat4RotationY,
   mat4RotationZ,
   mat4Translation,
+  normalize,
+  scale,
+  subtract,
 } from './math.js';
+import { getCrankPin, getPistonPin } from './kinematics.js';
 
 const VERTEX_SHADER = `
   attribute vec3 aPosition;
@@ -327,15 +333,38 @@ export class EngineRenderer {
       const localModel = mat4Multiply(mat4Translation(mesh.position), mesh.rotation);
       let partTransform = mat4Translation(position);
       if (state.animate && part.animation) {
-        const angle = (state.animationTime || 0) * part.animation.speed + (part.animation.phase || 0);
-        const rotations = { x: mat4RotationX, y: mat4RotationY, z: mat4RotationZ };
-        const rotate = rotations[part.animation.axis] || mat4RotationX;
-        const pivot = part.animation.pivot || [0, 0, 0];
-        const pivotTransform = mat4Multiply(
-          mat4Translation(pivot),
-          mat4Multiply(rotate(angle), mat4Translation(pivot.map((value) => -value))),
-        );
-        partTransform = mat4Multiply(mat4Translation(position), pivotTransform);
+        const animation = part.animation;
+        const time = state.animationTime || 0;
+        if (animation.type === 'piston') {
+          const piston = getPistonPin(animation.x, animation.phase, time);
+          position[1] += piston[1] - animation.initialPistonY;
+          partTransform = mat4Translation(position);
+        } else if (animation.type === 'rod') {
+          const crank = getCrankPin(animation.x, animation.phase, time);
+          const piston = getPistonPin(animation.x, animation.phase, time);
+          const midpoint = scale(add(crank, piston), 0.5);
+          const direction = normalize(subtract(piston, crank));
+          const deltaRotation = mat4RotationBetween(animation.initialDirection, direction);
+          const rodTransform = mat4Multiply(
+            mat4Translation(midpoint),
+            mat4Multiply(deltaRotation, mat4Translation(animation.initialMidpoint.map((value) => -value))),
+          );
+          partTransform = mat4Multiply(mat4Translation(part.explode.map((value) => value * state.explode)), rodTransform);
+        } else if (animation.type === 'valve') {
+          const valveAngle = time * (animation.speed || 0.5) + (animation.phase || 0);
+          position[1] -= Math.max(0, Math.sin(valveAngle)) * (animation.lift || 0.12);
+          partTransform = mat4Translation(position);
+        } else {
+          const angle = time * animation.speed + (animation.phase || 0);
+          const rotations = { x: mat4RotationX, y: mat4RotationY, z: mat4RotationZ };
+          const rotate = rotations[animation.axis] || mat4RotationX;
+          const pivot = animation.pivot || [0, 0, 0];
+          const pivotTransform = mat4Multiply(
+            mat4Translation(pivot),
+            mat4Multiply(rotate(angle), mat4Translation(pivot.map((value) => -value))),
+          );
+          partTransform = mat4Multiply(mat4Translation(position), pivotTransform);
+        }
       }
       const model = mat4Multiply(partTransform, localModel);
       const normalMatrix = new Float32Array([

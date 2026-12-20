@@ -12,6 +12,7 @@ import {
   subtract,
   transformPoint,
 } from './math.js';
+import { CRANK_PHASES, CRANK_PIN_OFFSET, ROD_LENGTH, getInitialPositions, rotateX } from './kinematics.js';
 
 export const VARIANTS = [
   {
@@ -108,6 +109,72 @@ function part(id, name, category, description, position, explode, meshes) {
   return { id, name, category, description, position, explode, meshes, visible: true };
 }
 
+function createPiston(x, index) {
+  const phase = CRANK_PHASES[index];
+  const initial = getInitialPositions(x, phase);
+  const yOffset = initial.piston[1] - 0.15;
+  const piston = part(
+    `piston-${index + 1}`,
+    `Piston ${index + 1}`,
+    'Internal',
+    'Illustrative piston with rings and pin, animated using slider-crank kinematics.',
+    [0, 0, 0],
+    [0, 0.8, 1.8],
+    [
+      cylinder(0.38, 0.38, 0.55, 24, C.piston, [x, 0.15 + yOffset, 0]),
+      cylinder(0.40, 0.40, 0.07, 24, C.darkSteel, [x, 0.36 + yOffset, 0]),
+      cylinder(0.40, 0.40, 0.05, 24, C.darkSteel, [x, 0.27 + yOffset, 0]),
+      cylinder(0.30, 0.30, 0.08, 20, C.piston, [x, 0.46 + yOffset, 0]),
+      cylinder(0.10, 0.10, 0.5, 12, C.darkSteel, [x, 0.15 + yOffset, 0], Z_AXIS),
+    ],
+  );
+  piston.animation = { type: 'piston', x, phase, initialPistonY: initial.piston[1] };
+  return piston;
+}
+
+function createRod(x, index) {
+  const phase = CRANK_PHASES[index];
+  const initial = getInitialPositions(x, phase);
+  const rod = part(
+    `rod-${index + 1}`,
+    `Connecting rod ${index + 1}`,
+    'Internal',
+    'Illustrative connecting rod with big-end and small-end caps, animated to follow the crank and piston pins.',
+    [0, 0, 0],
+    [0, -0.2, 1.2],
+    [
+      cylinderBetween(initial.crank, initial.piston, 0.09, C.rod),
+      cylinder(0.15, 0.15, 0.50, 12, C.rod, initial.crank, X_AXIS),
+      cylinder(0.12, 0.12, 0.3, 12, C.rod, initial.piston, Z_AXIS),
+    ],
+  );
+  rod.animation = {
+    type: 'rod',
+    x,
+    phase,
+    initialMidpoint: initial.midpoint,
+    initialDirection: initial.direction,
+  };
+  return rod;
+}
+
+function createValvePair(x, index) {
+  const pair = part(
+    `valve-pair-${index + 1}`,
+    `Valves ${index + 1}`,
+    'Valvetrain',
+    'Illustrative intake and exhaust valves with springs, animated with camshaft-timed lift.',
+    [0, 0, 0],
+    [0, 2.0, -0.8],
+    [-1, 1].flatMap((side) => [
+      cylinder(0.05, 0.14, 0.65, 12, C.valve, [x, 1.05, side * 0.35]),
+      cylinder(0.08, 0.08, 0.22, 10, C.darkSteel, [x, 1.28, side * 0.35]),
+    ]),
+  );
+  pair.animation = { type: 'valve', phase: CRANK_PHASES[index], speed: 0.5, lift: 0.12 };
+  return pair;
+}
+
 function createCommonParts() {
   return [
     part(
@@ -172,43 +239,21 @@ function createCommonParts() {
       [0, -1.4, 0],
       [
         cylinder(0.14, 0.14, 5.4, 20, C.crank, [0, 0, 0], X_AXIS),
-        ...CYLINDER_X.flatMap((x, index) => [
-          box(0.18, 0.9, 0.25, C.crank, [x, 0, 0.18], mat4RotationX((index % 2 === 0 ? 1 : -1) * 0.45), M.steel),
-          cylinder(0.12, 0.12, 0.45, 16, C.crank, [x, 0.3, 0.42], X_AXIS),
-        ]),
+        ...CYLINDER_X.flatMap((x, index) => {
+          const phase = CRANK_PHASES[index];
+          const offset = rotateX(CRANK_PIN_OFFSET, phase);
+          return [
+            box(0.18, 0.9, 0.25, C.crank, [x, offset[1] * 0.5, offset[2] * 0.5], mat4RotationX(phase), M.steel),
+            cylinder(0.12, 0.12, 0.45, 16, C.crank, [x, offset[1], offset[2]], X_AXIS),
+          ];
+        }),
         cylinder(0.45, 0.45, 0.18, 28, C.darkSteel, [-2.75, 0, 0], X_AXIS),
         cylinder(0.75, 0.75, 0.18, 32, C.steel, [2.75, 0, 0], X_AXIS),
         mesh(createTorus(0.62, 0.05, 32, 8), C.darkSteel, [2.86, 0, 0], X_AXIS, M.steel),
       ],
     ),
-    part(
-      'pistons',
-      'Pistons and rings',
-      'Internal',
-      'Four illustrative pistons with ring bands and piston pins. Use component visibility or the exploded slider to reveal them.',
-      [0, 0, 0],
-      [0, 0.8, 1.8],
-      CYLINDER_X.flatMap((x) => [
-        cylinder(0.38, 0.38, 0.55, 24, C.piston, [x, 0.15, 0]),
-        cylinder(0.40, 0.40, 0.07, 24, C.darkSteel, [x, 0.36, 0]),
-        cylinder(0.40, 0.40, 0.05, 24, C.darkSteel, [x, 0.27, 0]),
-        cylinder(0.30, 0.30, 0.08, 20, C.piston, [x, 0.46, 0]),
-        cylinder(0.10, 0.10, 0.5, 12, C.darkSteel, [x, 0.15, 0], Z_AXIS),
-      ]),
-    ),
-    part(
-      'rods',
-      'Connecting rods',
-      'Internal',
-      'Illustrative connecting rods linking the piston pins to the crank pins.',
-      [0, 0, 0],
-      [0, -0.2, 1.2],
-      CYLINDER_X.flatMap((x) => [
-        cylinderBetween([x, -0.35, 0.42], [x, 0.15, 0], 0.09, C.rod),
-        cylinder(0.15, 0.15, 0.50, 12, C.rod, [x, -0.35, 0.42], X_AXIS),
-        cylinder(0.12, 0.12, 0.3, 12, C.rod, [x, 0.15, 0], Z_AXIS),
-      ]),
-    ),
+    ...CYLINDER_X.map((x, index) => createPiston(x, index)),
+    ...CYLINDER_X.map((x, index) => createRod(x, index)),
     part(
       'intake',
       'Intake manifold',
@@ -308,26 +353,19 @@ function createCamshaft() {
       ...CYLINDER_X.map((x) => cylinder(0.22, 0.22, 0.18, 16, C.steel, [x, 0, 0.10], X_AXIS)),
     ],
   );
-  camshaft.animation = { axis: 'x', speed: 1, pivot: [0, 0, 0] };
+  camshaft.animation = { axis: 'x', speed: 0.5, pivot: [0, 0, 0] };
   return camshaft;
 }
 
 function createValvetrain() {
-  const valves = CYLINDER_X.flatMap((x) => [-1, 1].flatMap((side) => [
-    cylinder(0.05, 0.14, 0.65, 12, C.valve, [x, 1.05, side * 0.35]),
-    cylinder(0.08, 0.08, 0.22, 10, C.darkSteel, [x, 1.28, side * 0.35]),
-  ]));
   return part(
     'valvetrain',
-    'Valves and springs',
+    'Valve guides and bearing caps',
     'Valvetrain',
-    'Illustrative eight valves, valve springs, and camshaft bearing caps. Actual geometry requires MD 550 specifications.',
+    'Illustrative camshaft bearing caps and valve guides. Individual valve pairs are animated separately.',
     [0, 0, 0],
     [0, 2.0, -0.8],
-    [
-      ...CYLINDER_X.map((x) => beveledBox(0.28, 0.28, 0.35, 0.03, C.head, [x, 1.5, -0.45], undefined, M.casting)),
-      ...valves,
-    ],
+    CYLINDER_X.map((x) => beveledBox(0.28, 0.28, 0.35, 0.03, C.head, [x, 1.5, -0.45], undefined, M.casting)),
   );
 }
 
@@ -678,7 +716,13 @@ export function buildEngine(variantId = 'four-stroke') {
   if (variant.id === 'two-stroke') {
     parts.push(createPorts(), createSparkPlugs(), createTwoStrokeAuxiliary());
   } else {
-    parts.push(createValveCover(), createCamshaft(), createValvetrain(), createTimingDrive());
+    parts.push(
+      createValveCover(),
+      createCamshaft(),
+      createValvetrain(),
+      ...CYLINDER_X.map((x, index) => createValvePair(x, index)),
+      createTimingDrive(),
+    );
     if (variant.id === 'diesel') {
       parts.push(createInjectors(), createTurbo(), createFuelSystem(), createDieselAuxiliary());
     } else {
